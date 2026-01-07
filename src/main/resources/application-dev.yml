@@ -1,0 +1,32 @@
+# Spring Configuration
+spring:
+
+  # Database Configuration
+  datasource:
+    url: jdbc:oracle:thin:@localhost:1521:XE
+    username: employee_directory_dev
+    password: employee_directory_dev123
+    driver-class-name: oracle.jdbc.OracleDriver
+
+  # JPA Configuration
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+    hibernate:
+      ddl-auto: none
+    defer-datasource-initialization: true
+
+  # SQL Local Migration Configuration
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:local/schema.sql
+      data-locations: classpath:local/data.sql
+      continue-on-error: true
+
+  # Flyway Configuration
+  flyway:
+    enabled: false
