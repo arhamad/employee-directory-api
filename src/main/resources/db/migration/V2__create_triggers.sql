@@ -96,3 +96,29 @@ BEGIN
     WHERE project_id = :OLD.project_id;
 END;
 /
+
+-- Trigger 8: Update counts when employee-project assignment is updated
+CREATE OR REPLACE TRIGGER trg_emp_proj_count_update
+AFTER UPDATE ON employee_projects
+FOR EACH ROW
+WHEN (OLD.emp_id <> NEW.emp_id OR OLD.project_id <> NEW.project_id)
+BEGIN
+    -- Decrement counts for old assignment
+    UPDATE employees
+    SET project_count = project_count - 1
+    WHERE emp_id = :OLD.emp_id;
+
+    UPDATE projects
+    SET employee_count = employee_count - 1
+    WHERE project_id = :OLD.project_id;
+
+    -- Increment counts for new assignment
+    UPDATE employees
+    SET project_count = project_count + 1
+    WHERE emp_id = :NEW.emp_id;
+
+    UPDATE projects
+    SET employee_count = employee_count + 1
+    WHERE project_id = :NEW.project_id;
+END;
+/

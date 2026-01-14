@@ -1,0 +1,35 @@
+# Test Configuration - Minimal setup for fast testing without database
+spring:
+  # Disable database auto-configuration
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+      - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
+
+  # Disable JPA
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: none
+
+  # Disable Flyway migrations
+  flyway:
+    enabled: false
+
+# JWT Configuration for tests
+jwt:
+  secret: test-secret-key-for-unit-and-integration-tests-only
+  expiration: 3600000  # 1 hour in milliseconds
+
+# Server configuration
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+# Logging
+logging:
+  level:
+    root: ERROR
+    edu.qou.employee.directory.api: INFO

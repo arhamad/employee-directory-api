@@ -8,16 +8,34 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
       "type": "string"
     }
   ],
   "item": [
     {
-      "name": "Departments",
+      "name": "Authentication",
       "item": [
         {
-          "name": "Create Department",
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set(\"token\", jsonData.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
@@ -26,7 +44,290 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/departments",
+            "url": "{{baseUrl}}/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set(\"token\", jsonData.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"arhamad@qou.edu\",\n  \"password\": \"admin123\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/users/me"
+          }
+        },
+        {
+          "name": "Update Current User",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/users/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Updated\",\n  \"password\": \"newpassword123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Users (HR/ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/users"
+          }
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/users/1"
+          }
+        },
+        {
+          "name": "Create User (HR/ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Jane\",\n  \"lastName\": \"Doe\",\n  \"email\": \"jane@example.com\",\n  \"password\": \"password123\",\n  \"enabled\": true,\n  \"roleIds\": [1]\n}"
+            }
+          }
+        },
+        {
+          "name": "Update User (HR/ADMIN)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/users/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Jane\",\n  \"lastName\": \"Smith\",\n  \"email\": \"jane@example.com\",\n  \"enabled\": true,\n  \"roleIds\": [1, 2]\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete User (ADMIN)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/users/1"
+          }
+        },
+        {
+          "name": "Assign Roles (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/users/1/roles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roleIds\": [1, 2, 3]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Roles",
+      "item": [
+        {
+          "name": "Get All Roles (HR/ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/roles"
+          }
+        },
+        {
+          "name": "Get Role by ID (HR/ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/roles/1"
+          }
+        },
+        {
+          "name": "Create Role (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/roles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"SUPERVISOR\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Role (ADMIN)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/roles/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"TEAM_LEAD\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Role (ADMIN)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/roles/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Departments",
+      "item": [
+        {
+          "name": "Create Department without Manager (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/departments",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"deptName\": \"Engineering\",\n  \"location\": \"Building A\"\n}"
@@ -34,28 +335,64 @@
           }
         },
         {
+          "name": "Create Department with Manager (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/departments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deptName\": \"Engineering & Technology\",\n  \"location\": \"Building A - Floor 2\",\n  \"managerId\": 2\n}"
+            }
+          }
+        },
+        {
           "name": "Get All Departments",
           "request": {
             "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/v1/departments"
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/departments"
           }
         },
         {
           "name": "Get Department by ID",
           "request": {
             "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/v1/departments/1"
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/departments/1"
           }
         },
         {
           "name": "Search Department by Name",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/departments/search?name=Engineering",
+              "raw": "{{baseUrl}}/v1/departments/search?name=Engineering",
               "query": [
                 {
                   "key": "name",
@@ -66,28 +403,63 @@
           }
         },
         {
-          "name": "Update Department",
+          "name": "Update Department - Only Name and Location (HR/ADMIN/Manager)",
           "request": {
             "method": "PUT",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/departments/1",
+            "url": "{{baseUrl}}/v1/departments/1",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"deptName\": \"Engineering & Technology\",\n  \"location\": \"Building A - Floor 2\"\n}"
+              "raw": "{\n  \"deptName\": \"Engineering & Technology\",\n  \"location\": \"Building A - Floor 3\"\n}"
             }
           }
         },
         {
-          "name": "Delete Department",
+          "name": "Assign Manager to Department (HR/ADMIN)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/departments/1/manager/2"
+          }
+        },
+        {
+          "name": "Remove Manager from Department (HR/ADMIN)",
           "request": {
             "method": "DELETE",
-            "header": [],
-            "url": "{{baseUrl}}/api/v1/departments/1"
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/departments/1/manager"
+          }
+        },
+        {
+          "name": "Delete Department (ADMIN)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/departments/1"
           }
         }
       ]
@@ -96,16 +468,20 @@
       "name": "Employees",
       "item": [
         {
-          "name": "Create Full-Time Employee",
+          "name": "Create Full-Time Employee (HR/ADMIN)",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/employees/full-time",
+            "url": "{{baseUrl}}/v1/employees/full-time",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"phone\": \"555-1234\",\n  \"hireDate\": \"2023-01-15\",\n  \"deptId\": 1,\n  \"annualSalary\": 75000.00,\n  \"vacationDays\": 20,\n  \"benefits\": \"Health, Dental, 401k\"\n}"
@@ -113,16 +489,20 @@
           }
         },
         {
-          "name": "Create Contract Employee",
+          "name": "Create Contract Employee (HR/ADMIN)",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/employees/contract",
+            "url": "{{baseUrl}}/v1/employees/contract",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"firstName\": \"Jane\",\n  \"lastName\": \"Smith\",\n  \"email\": \"jane.smith@example.com\",\n  \"phone\": \"555-5678\",\n  \"hireDate\": \"2023-06-01\",\n  \"deptId\": 1,\n  \"hourlyRate\": 45.00,\n  \"contractStart\": \"2023-06-01\",\n  \"contractEnd\": \"2024-06-01\",\n  \"agencyName\": \"TechStaff Inc\"\n}"
@@ -133,17 +513,27 @@
           "name": "Get All Employees",
           "request": {
             "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/v1/employees"
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/employees"
           }
         },
         {
           "name": "Get Employees by Department",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/employees?deptId=1",
+              "raw": "{{baseUrl}}/v1/employees?deptId=1",
               "query": [
                 {
                   "key": "deptId",
@@ -157,9 +547,14 @@
           "name": "Get Employees by Type (Full-Time)",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/employees?type=FULL_TIME",
+              "raw": "{{baseUrl}}/v1/employees?type=FULL_TIME",
               "query": [
                 {
                   "key": "type",
@@ -173,21 +568,30 @@
           "name": "Get Employee by ID",
           "request": {
             "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/v1/employees/1"
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/employees/1"
           }
         },
         {
-          "name": "Update Full-Time Employee",
+          "name": "Update Full-Time Employee (HR/ADMIN)",
           "request": {
             "method": "PUT",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/employees/full-time/1",
+            "url": "{{baseUrl}}/v1/employees/full-time/1",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"phone\": \"555-1234\",\n  \"hireDate\": \"2023-01-15\",\n  \"deptId\": 1,\n  \"annualSalary\": 80000.00,\n  \"vacationDays\": 22,\n  \"benefits\": \"Health, Dental, Vision, 401k\"\n}"
@@ -195,11 +599,16 @@
           }
         },
         {
-          "name": "Delete Employee",
+          "name": "Delete Employee (HR/ADMIN)",
           "request": {
             "method": "DELETE",
-            "header": [],
-            "url": "{{baseUrl}}/api/v1/employees/1"
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/employees/1"
           }
         }
       ]
@@ -208,16 +617,20 @@
       "name": "Projects",
       "item": [
         {
-          "name": "Create Project",
+          "name": "Create Project (MANAGER/HR/ADMIN)",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/projects",
+            "url": "{{baseUrl}}/v1/projects",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"projectName\": \"Cloud Migration\",\n  \"description\": \"Migrate infrastructure to AWS\",\n  \"startDate\": \"2023-01-01\",\n  \"budget\": 500000.00,\n  \"status\": \"ACTIVE\"\n}"
@@ -228,17 +641,27 @@
           "name": "Get All Projects",
           "request": {
             "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/v1/projects"
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/projects"
           }
         },
         {
           "name": "Get Projects by Status",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/projects?status=ACTIVE",
+              "raw": "{{baseUrl}}/v1/projects?status=ACTIVE",
               "query": [
                 {
                   "key": "status",
@@ -252,21 +675,30 @@
           "name": "Get Project by ID",
           "request": {
             "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/v1/projects/1"
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/projects/1"
           }
         },
         {
-          "name": "Update Project",
+          "name": "Update Project (MANAGER/HR/ADMIN)",
           "request": {
             "method": "PUT",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/projects/1",
+            "url": "{{baseUrl}}/v1/projects/1",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"projectName\": \"Cloud Migration\",\n  \"description\": \"Migrate infrastructure to AWS - Phase 2\",\n  \"startDate\": \"2023-01-01\",\n  \"budget\": 600000.00,\n  \"status\": \"ACTIVE\"\n}"
@@ -274,11 +706,16 @@
           }
         },
         {
-          "name": "Delete Project",
+          "name": "Delete Project (ADMIN)",
           "request": {
             "method": "DELETE",
-            "header": [],
-            "url": "{{baseUrl}}/api/v1/projects/1"
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/projects/1"
           }
         }
       ]
@@ -287,16 +724,20 @@
       "name": "Employee-Project Assignments",
       "item": [
         {
-          "name": "Assign Employee to Project",
+          "name": "Assign Employee to Project (MANAGER/HR/ADMIN)",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/employee-projects",
+            "url": "{{baseUrl}}/v1/employee-projects",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"empId\": 1,\n  \"projectId\": 1,\n  \"assignmentDate\": \"2023-01-05\",\n  \"role\": \"Lead Developer\",\n  \"hoursAllocated\": 160,\n  \"isLead\": true\n}"
@@ -304,16 +745,20 @@
           }
         },
         {
-          "name": "Update Assignment",
+          "name": "Update Assignment (MANAGER/HR/ADMIN)",
           "request": {
             "method": "PUT",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/employee-projects",
+            "url": "{{baseUrl}}/v1/employee-projects",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"empId\": 1,\n  \"projectId\": 1,\n  \"assignmentDate\": \"2023-01-05\",\n  \"role\": \"Senior Lead Developer\",\n  \"hoursAllocated\": 180,\n  \"isLead\": true\n}"
@@ -321,12 +766,17 @@
           }
         },
         {
-          "name": "Remove Employee from Project",
+          "name": "Remove Employee from Project (MANAGER/HR/ADMIN)",
           "request": {
             "method": "DELETE",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/employee-projects?empId=1&projectId=1",
+              "raw": "{{baseUrl}}/v1/employee-projects?empId=1&projectId=1",
               "query": [
                 {
                   "key": "empId",
@@ -344,16 +794,26 @@
           "name": "Get Employee's Projects",
           "request": {
             "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/v1/employee-projects/employee/1"
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/employee-projects/employee/1"
           }
         },
         {
           "name": "Get Project's Employees",
           "request": {
             "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/v1/employee-projects/project/1"
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/v1/employee-projects/project/1"
           }
         }
       ]

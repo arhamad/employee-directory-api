@@ -1,102 +1,89 @@
 # Employee Directory REST API
 
-A comprehensive Spring Boot REST API for managing employee directory with departments, projects, and employee-project assignments.
+A comprehensive Spring Boot REST API for managing employee directory with JWT authentication, role-based authorization, departments, projects, and employee-project assignments.
 
 ## Features
 
+- **JWT Authentication & Authorization** with Spring Security
+- **Role-Based Access Control** (ADMIN, HR, MANAGER, EMPLOYEE)
+- **User & Role Management** with secure endpoints
 - **Full CRUD Operations** for Departments, Employees, Projects, and Employee-Project Assignments
 - **JPA JOINED Inheritance** for employee types (Full-time & Contract employees)
 - **Oracle Database** with triggers for denormalized columns
-- **Java Records** for immutable DTOs (request/response)
-- **Composite Keys** using @EmbeddedId with @MapsId
-- **Hibernate YesNoConverter** for Boolean ↔ CHAR(1) 'Y'/'N' mapping
-- **MapStruct** for entity ↔ DTO mapping with global configuration
+- **MapStruct** for entity ↔ DTO mapping with @Named methods
 - **Comprehensive Validation** with Bean Validation
 - **Global Exception Handling** with standardized error responses
-- **Dual-Profile Setup**: Dev (SQL scripts) and Prod (Flyway migrations)
+- **Flyway Migrations** for database version control
 - **API Versioning** with /v1 prefix
 - **RESTful API Design** following best practices
+- **Unit & Integration Tests** for training purposes
 
 ## Tech Stack
 
 - **Spring Boot** 4.0.0
 - **Java** 17
+- **Spring Security** with JWT
 - **Spring Data JPA** (Hibernate)
 - **Oracle Database** XE
-- **Flyway** (Production migrations)
+- **Flyway** (Database migrations)
 - **MapStruct** 1.5.5 (DTO mapping)
 - **Lombok** (Boilerplate reduction)
 - **Bean Validation** (jakarta.validation)
+- **JJWT** 0.11.5 (JSON Web Tokens)
 
 ## Project Structure
 
 ```
 src/main/java/edu/qou/employee/directory/api/
-├── config/                   # Configuration classes
-│   └── MapStructConfig.java
-├── controller/               # REST Controllers
-│   ├── DepartmentController.java
-│   ├── EmployeeController.java
-│   ├── ProjectController.java
-│   └── EmployeeProjectController.java
-├── dto/                      # Data Transfer Objects
-│   ├── request/
-│   │   ├── DepartmentRequest.java
-│   │   ├── FullTimeEmployeeRequest.java
-│   │   ├── ContractEmployeeRequest.java
-│   │   ├── ProjectRequest.java
-│   │   └── EmployeeProjectAssignmentRequest.java
-│   └── response/
-│       ├── DepartmentResponse.java
-│       ├── EmployeeResponse.java (abstract)
-│       ├── FullTimeEmployeeResponse.java
-│       ├── ContractEmployeeResponse.java
-│       ├── ProjectResponse.java
-│       └── EmployeeProjectResponse.java
-├── exception/                # Custom Exceptions
-│   ├── ResourceNotFoundException.java
-│   ├── DuplicateResourceException.java
-│   ├── BusinessValidationException.java
-│   ├── InvalidOperationException.java
-│   ├── ErrorResponse.java
-│   └── GlobalExceptionHandler.java
-├── mapper/                   # MapStruct Mappers
-│   ├── DepartmentMapper.java
-│   ├── FullTimeEmployeeMapper.java
-│   ├── ContractEmployeeMapper.java
-│   ├── ProjectMapper.java
-│   └── EmployeeProjectMapper.java
-├── model/                    # Domain Models
-│   ├── entity/
-│   │   ├── Department.java
-│   │   ├── Employee.java (abstract)
-│   │   ├── FullTimeEmployee.java
-│   │   ├── ContractEmployee.java
-│   │   ├── Project.java
-│   │   └── EmployeeProject.java
-│   ├── enums/
-│   │   ├── EmployeeType.java
-│   │   ├── ProjectStatus.java
-│   │   └── YesNo.java
-│   └── composite/
-│       └── EmployeeProjectId.java
-├── repository/               # Data Access Layer
-│   ├── DepartmentRepository.java
-│   ├── EmployeeRepository.java
-│   ├── FullTimeEmployeeRepository.java
-│   ├── ContractEmployeeRepository.java
-│   ├── ProjectRepository.java
-│   └── EmployeeProjectRepository.java
-└── service/                  # Business Logic Layer
-    ├── DepartmentService.java
-    ├── EmployeeService.java
-    ├── ProjectService.java
-    ├── EmployeeProjectService.java
-    └── impl/
-        ├── DepartmentServiceImpl.java
-        ├── EmployeeServiceImpl.java
-        ├── ProjectServiceImpl.java
-        └── EmployeeProjectServiceImpl.java
+├── auth/                       # Authentication & Authorization Module
+│   ├── config/
+│   │   ├── ApplicationConfig.java
+│   │   └── SecurityConfiguration.java
+│   ├── controller/
+│   │   ├── AuthController.java
+│   │   ├── UserController.java
+│   │   └── RoleController.java
+│   ├── filter/
+│   │   └── JwtFilter.java
+│   ├── model/
+│   │   ├── dto/              # Auth DTOs
+│   │   ├── entity/           # User, Role entities
+│   │   └── mapper/           # UserMapper, RoleMapper
+│   ├── repository/
+│   │   ├── UserRepository.java
+│   │   └── RoleRepository.java
+│   └── service/
+│       ├── AuthService.java
+│       ├── JwtService.java
+│       ├── UserService.java
+│       ├── RoleService.java
+│       ├── UserSecurityService.java
+│       └── impl/
+├── common/                     # Shared Components
+│   ├── exception/
+│   │   ├── GlobalExceptionHandler.java
+│   │   ├── ResourceNotFoundException.java
+│   │   └── DuplicateResourceException.java
+│   └── model/
+│       └── BaseEntity.java
+├── department/                 # Department Module
+│   ├── controller/
+│   ├── model/
+│   ├── repository/
+│   └── service/
+├── employee/                   # Employee Module
+│   ├── controller/
+│   ├── model/
+│   │   ├── entity/           # Employee, FullTimeEmployee, ContractEmployee
+│   │   ├── dto/
+│   │   └── mapper/
+│   ├── repository/
+│   └── service/
+└── project/                    # Project Module
+    ├── controller/
+    ├── model/
+    ├── repository/
+    └── service/
 ```
 
 ## Prerequisites
@@ -104,6 +91,68 @@ src/main/java/edu/qou/employee/directory/api/
 - **JDK 17** or higher
 - **Maven 3.8+**
 - **Oracle Database 11g+** (or Oracle XE for development)
+
+## Authentication & Security
+
+This API uses **JWT (JSON Web Token)** for authentication and **Role-Based Access Control** for authorization.
+
+### User Roles
+
+- **ADMIN**: Full system access, can manage users, roles, and all resources
+- **HR**: Can manage users and departments
+- **MANAGER**: Can manage their assigned department and employees
+- **EMPLOYEE**: Basic access, can view their own profile
+
+### Getting Started with Authentication
+
+1. **Register a new user** (creates EMPLOYEE role by default):
+```bash
+POST /api/v1/auth/register
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john@example.com",
+  "password": "password123"
+}
+```
+
+2. **Login** to get JWT token:
+```bash
+POST /api/v1/auth/login
+{
+  "email": "john@example.com",
+  "password": "password123"
+}
+```
+
+Response:
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "email": "john@example.com",
+  "roles": ["EMPLOYEE"],
+  "message": "Login successful"
+}
+```
+
+3. **Use the token** in subsequent requests:
+```bash
+Authorization: Bearer <your-jwt-token>
+```
+
+### JWT Configuration
+
+JWT settings are configured in `application-dev.yml`:
+- **Token expiration**: 10 minutes (600000 ms)
+- **Secret key**: Base64 encoded secret (change in production!)
+
+### Default Roles
+
+The system seeds these default roles via Flyway migration (`V4__seed_default_roles.sql`):
+- ADMIN
+- HR
+- MANAGER
+- EMPLOYEE
 
 ## Database Setup
 
@@ -172,72 +221,168 @@ java -jar target/employee-directory-api-0.0.1-SNAPSHOT.jar --spring.profiles.act
 
 ## API Endpoints
 
-Base URL: `http://localhost:8080`
+Base URL: `http://localhost:8080/api`
+
+**Note**: Most endpoints require authentication. Include the JWT token in the `Authorization` header:
+```
+Authorization: Bearer <your-jwt-token>
+```
+
+### Authentication
+
+| Method | Endpoint | Description | Auth Required | Status Codes |
+|--------|----------|-------------|---------------|--------------|
+| POST | `/v1/auth/register` | Register new user | No | 200, 400, 409 |
+| POST | `/v1/auth/login` | Login and get JWT token | No | 200, 401 |
+
+### Users
+
+| Method | Endpoint | Description | Auth Required | Roles | Status Codes |
+|--------|----------|-------------|---------------|-------|--------------|
+| GET | `/v1/users/me` | Get current user profile | Yes | Any | 200, 401 |
+| PUT | `/v1/users/me` | Update current user profile | Yes | Any | 200, 400, 401 |
+| GET | `/v1/users` | List all users | Yes | HR, ADMIN | 200, 403 |
+| GET | `/v1/users/{userId}` | Get user by ID | Yes | HR, ADMIN, or own profile | 200, 403, 404 |
+| POST | `/v1/users` | Create new user | Yes | HR, ADMIN | 201, 400, 403, 409 |
+| PUT | `/v1/users/{userId}` | Update user | Yes | HR, ADMIN | 200, 400, 403, 404 |
+| DELETE | `/v1/users/{userId}` | Delete user | Yes | ADMIN | 204, 403, 404 |
+| POST | `/v1/users/{userId}/roles` | Assign roles to user | Yes | ADMIN | 200, 400, 403, 404 |
+
+### Roles
+
+| Method | Endpoint | Description | Auth Required | Roles | Status Codes |
+|--------|----------|-------------|---------------|-------|--------------|
+| GET | `/v1/roles` | List all roles | Yes | HR, ADMIN | 200, 403 |
+| GET | `/v1/roles/{roleId}` | Get role by ID | Yes | HR, ADMIN | 200, 403, 404 |
+| POST | `/v1/roles` | Create new role | Yes | ADMIN | 201, 400, 403 |
+| PUT | `/v1/roles/{roleId}` | Update role | Yes | ADMIN | 200, 400, 403, 404 |
+| DELETE | `/v1/roles/{roleId}` | Delete role | Yes | ADMIN | 204, 403, 404 |
 
 ### Departments
 
-| Method | Endpoint | Description | Status Codes |
-|--------|----------|-------------|--------------|
-| POST | `/api/v1/departments` | Create department | 201, 409 |
-| GET | `/api/v1/departments` | List all departments | 200 |
-| GET | `/api/v1/departments/{id}` | Get department by ID | 200, 404 |
-| GET | `/api/v1/departments/search?name=xyz` | Search by name | 200, 404 |
-| PUT | `/api/v1/departments/{id}` | Update department | 200, 404, 409 |
-| DELETE | `/api/v1/departments/{id}` | Delete department | 204, 404 |
+| Method | Endpoint | Description | Auth Required | Roles | Status Codes |
+|--------|----------|-------------|---------------|-------|--------------|
+| POST | `/v1/departments` | Create department | Yes | ADMIN | 201, 403, 409 |
+| GET | `/v1/departments` | List all departments | Yes | Any | 200 |
+| GET | `/v1/departments/{id}` | Get department by ID | Yes | MANAGER, HR, ADMIN, or dept member | 200, 403, 404 |
+| GET | `/v1/departments/search?name=xyz` | Search by name | Yes | Any | 200, 404 |
+| PUT | `/v1/departments/{id}` | Update department | Yes | HR, ADMIN, or dept manager | 200, 403, 404, 409 |
+| DELETE | `/v1/departments/{id}` | Delete department | Yes | ADMIN | 204, 403, 404 |
 
 ### Employees
 
-| Method | Endpoint | Description | Status Codes |
-|--------|----------|-------------|--------------|
-| POST | `/api/v1/employees/full-time` | Create full-time employee | 201, 409 |
-| POST | `/api/v1/employees/contract` | Create contract employee | 201, 409 |
-| GET | `/api/v1/employees` | List all employees | 200 |
-| GET | `/api/v1/employees?deptId=1` | Filter by department | 200 |
-| GET | `/api/v1/employees?type=FULL_TIME` | Filter by type | 200 |
-| GET | `/api/v1/employees/{id}` | Get employee by ID | 200, 404 |
-| PUT | `/api/v1/employees/full-time/{id}` | Update full-time employee | 200, 404, 409 |
-| PUT | `/api/v1/employees/contract/{id}` | Update contract employee | 200, 404, 409 |
-| DELETE | `/api/v1/employees/{id}` | Delete employee | 204, 404 |
+| Method | Endpoint | Description | Auth Required | Roles | Status Codes |
+|--------|----------|-------------|---------------|-------|--------------|
+| POST | `/v1/employees/full-time` | Create full-time employee | Yes | HR, ADMIN | 201, 403, 409 |
+| POST | `/v1/employees/contract` | Create contract employee | Yes | HR, ADMIN | 201, 403, 409 |
+| GET | `/v1/employees` | List all employees | Yes | Any | 200 |
+| GET | `/v1/employees?deptId=1` | Filter by department | Yes | Any | 200 |
+| GET | `/v1/employees?type=FULL_TIME` | Filter by type | Yes | Any | 200 |
+| GET | `/v1/employees/{id}` | Get employee by ID | Yes | Any | 200, 404 |
+| PUT | `/v1/employees/full-time/{id}` | Update full-time employee | Yes | HR, ADMIN, or own profile | 200, 403, 404, 409 |
+| PUT | `/v1/employees/contract/{id}` | Update contract employee | Yes | HR, ADMIN, or own profile | 200, 403, 404, 409 |
+| DELETE | `/v1/employees/{id}` | Delete employee | Yes | HR, ADMIN | 204, 403, 404 |
 
 ### Projects
 
-| Method | Endpoint | Description | Status Codes |
-|--------|----------|-------------|--------------|
-| POST | `/api/v1/projects` | Create project | 201 |
-| GET | `/api/v1/projects` | List all projects | 200 |
-| GET | `/api/v1/projects?status=ACTIVE` | Filter by status | 200 |
-| GET | `/api/v1/projects/{id}` | Get project by ID | 200, 404 |
-| PUT | `/api/v1/projects/{id}` | Update project | 200, 404 |
-| DELETE | `/api/v1/projects/{id}` | Delete project | 204, 404 |
+| Method | Endpoint | Description | Auth Required | Roles | Status Codes |
+|--------|----------|-------------|---------------|-------|--------------|
+| POST | `/v1/projects` | Create project | Yes | MANAGER, HR, ADMIN | 201, 403 |
+| GET | `/v1/projects` | List all projects | Yes | Any | 200 |
+| GET | `/v1/projects?status=ACTIVE` | Filter by status | Yes | Any | 200 |
+| GET | `/v1/projects/{id}` | Get project by ID | Yes | Any | 200, 404 |
+| PUT | `/v1/projects/{id}` | Update project | Yes | MANAGER, HR, ADMIN | 200, 403, 404 |
+| DELETE | `/v1/projects/{id}` | Delete project | Yes | ADMIN | 204, 403, 404 |
 
 ### Employee-Project Assignments
 
-| Method | Endpoint | Description | Status Codes |
-|--------|----------|-------------|--------------|
-| POST | `/api/v1/employee-projects` | Assign employee to project | 201, 404, 409 |
-| PUT | `/api/v1/employee-projects` | Update assignment | 200, 404 |
-| DELETE | `/api/v1/employee-projects?empId=1&projectId=1` | Remove assignment | 204, 404 |
-| GET | `/api/v1/employee-projects/employee/{empId}` | Get employee's projects | 200 |
-| GET | `/api/v1/employee-projects/project/{projectId}` | Get project's employees | 200 |
+| Method | Endpoint | Description | Auth Required | Roles | Status Codes |
+|--------|----------|-------------|---------------|-------|--------------|
+| POST | `/v1/employee-projects` | Assign employee to project | Yes | MANAGER, HR, ADMIN | 201, 403, 404, 409 |
+| PUT | `/v1/employee-projects` | Update assignment | Yes | MANAGER, HR, ADMIN | 200, 403, 404 |
+| DELETE | `/v1/employee-projects?empId=1&projectId=1` | Remove assignment | Yes | MANAGER, HR, ADMIN | 204, 403, 404 |
+| GET | `/v1/employee-projects/employee/{empId}` | Get employee's projects | Yes | Any | 200 |
+| GET | `/v1/employee-projects/project/{projectId}` | Get project's employees | Yes | Any | 200 |
 
 ## Example Requests
 
-### Create Department
+### Authentication Examples
+
+#### Register New User
+
+```bash
+curl -X POST http://localhost:8080/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "firstName": "John",
+    "lastName": "Doe",
+    "email": "john@example.com",
+    "password": "password123"
+  }'
+```
+
+Response:
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "email": "john@example.com",
+  "roles": ["EMPLOYEE"],
+  "message": "Registration successful"
+}
+```
+
+#### Login
+
+```bash
+curl -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "john@example.com",
+    "password": "password123"
+  }'
+```
+
+Response:
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "email": "john@example.com",
+  "roles": ["EMPLOYEE"],
+  "message": "Login successful"
+}
+```
+
+#### Get Current User Profile
+
+```bash
+curl -X GET http://localhost:8080/api/v1/users/me \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+### Department Examples
+
+#### Create Department (Requires ADMIN role)
 
 ```bash
 curl -X POST http://localhost:8080/api/v1/departments \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <your-jwt-token>" \
   -d '{
     "deptName": "Engineering",
     "location": "Building A"
   }'
 ```
 
-### Create Full-Time Employee
+**Note**: Replace `<your-jwt-token>` with the actual token from login response.
+
+### Employee Examples
+
+#### Create Full-Time Employee (Requires HR or ADMIN role)
 
 ```bash
 curl -X POST http://localhost:8080/api/v1/employees/full-time \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <your-jwt-token>" \
   -d '{
     "firstName": "John",
     "lastName": "Doe",
@@ -251,11 +396,12 @@ curl -X POST http://localhost:8080/api/v1/employees/full-time \
   }'
 ```
 
-### Create Contract Employee
+#### Create Contract Employee (Requires HR or ADMIN role)
 
 ```bash
 curl -X POST http://localhost:8080/api/v1/employees/contract \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <your-jwt-token>" \
   -d '{
     "firstName": "Jane",
     "lastName": "Smith",
@@ -270,11 +416,14 @@ curl -X POST http://localhost:8080/api/v1/employees/contract \
   }'
 ```
 
-### Create Project
+### Project Examples
+
+#### Create Project (Requires MANAGER, HR, or ADMIN role)
 
 ```bash
 curl -X POST http://localhost:8080/api/v1/projects \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <your-jwt-token>" \
   -d '{
     "projectName": "Cloud Migration",
     "description": "Migrate infrastructure to AWS",
@@ -284,11 +433,12 @@ curl -X POST http://localhost:8080/api/v1/projects \
   }'
 ```
 
-### Assign Employee to Project
+#### Assign Employee to Project (Requires MANAGER, HR, or ADMIN role)
 
 ```bash
 curl -X POST http://localhost:8080/api/v1/employee-projects \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <your-jwt-token>" \
   -d '{
     "empId": 1,
     "projectId": 1,
@@ -319,6 +469,8 @@ All errors return a standardized JSON response:
 - **201 Created**: Successful POST request
 - **204 No Content**: Successful DELETE request
 - **400 Bad Request**: Validation errors or business rule violations
+- **401 Unauthorized**: Missing or invalid JWT token
+- **403 Forbidden**: Insufficient permissions (user lacks required role)
 - **404 Not Found**: Resource not found
 - **409 Conflict**: Duplicate resource (e.g., email already exists)
 - **500 Internal Server Error**: Unexpected server error

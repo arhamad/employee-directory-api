@@ -9,7 +9,7 @@ spring:
   application:
     name: employee-directory-api
   profiles:
-    active: prod
+    active: dev
 
   # JPA Configuration
   jpa:
